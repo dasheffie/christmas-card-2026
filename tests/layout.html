@@ -12,7 +12,7 @@
   nav,main,footer{display:flex;gap:10px;flex-wrap:wrap;align-items:start}
   main{margin:12px 0;justify-content:center}
   iframe{border:0;transform-origin:top left}
-  section{position:relative}p{margin:0 0 5px}
+  section{position:relative;overflow:clip}section p{font-size:12px;white-space:nowrap}footer{position:relative;z-index:2}p{margin:0 0 5px}
   small{display:block;margin:10px 0}
   output{white-space:pre-wrap;line-height:1.6}
 </style>
@@ -51,7 +51,7 @@
       frame.src='../';
       frame.width=w; frame.height=h;
       frame.style.transform='scale('+Math.max(.1,scale)+')';
-      wrap.style.width=w*scale+'px';wrap.style.height=(h*scale+28)+'px';
+      wrap.style.width=Math.max(w*scale,72)+'px';wrap.style.height=(h*scale+28)+'px';
       wrap.append(title,frame);
       find('main').append(wrap);
     }

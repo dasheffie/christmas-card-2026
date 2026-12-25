@@ -129,7 +129,7 @@ h1{font-size:min(10.6vw,15.9dvh,178px);line-height:1.08;text-wrap:nowrap;letter-
 
 /* One piece of folded stationery, stacked vertically on a phone. */
 .inside{padding-bottom:max(var(--bottom),4dvh);gap:clamp(17px,3.4dvh,38px)}
-.spread{width:clamp(750px,min(86vw,129dvh),1190px);max-width:94vw;display:grid;grid-template-columns:1fr 1fr;filter:drop-shadow(0 20px 32px #020c20ab);color:var(--ink);perspective:1600px;container-type:inline-size}
+.spread{width:clamp(750px,min(86vw,calc(145dvh - 190px)),1190px);max-width:94vw;display:grid;grid-template-columns:1fr 1fr;filter:drop-shadow(0 20px 32px #020c20ab);color:var(--ink);perspective:1600px;container-type:inline-size}
 .paper{
   background:#fff5df url("paper.svg");position:relative;box-shadow:inset 0 0 30px #b8956115;
   border:1px solid #efd8b1;
@@ -163,7 +163,7 @@ h1{font-size:min(10.6vw,15.9dvh,178px);line-height:1.08;text-wrap:nowrap;letter-
 
 /* The two exposed prints are also the previous and next controls. */
 .album{
-  --print:clamp(240px,min(44vw,46dvh),560px);
+  --print:clamp(200px,min(44vw,calc(59dvh - 125px)),560px);
   --shift:74%;
   padding:calc(var(--top) + 21px) 0 max(22px,var(--bottom));
 }
@@ -190,7 +190,7 @@ h1{font-size:min(10.6vw,15.9dvh,178px);line-height:1.08;text-wrap:nowrap;letter-
 .dragging .print{transition:none}
 .print img{display:block;width:100%;height:87%;object-fit:cover;object-position:var(--focus,50% 50%);background:#eee1ca;box-shadow:0 0 0 1px #c6b99a}
 .print.contain img{object-fit:contain;background:transparent;box-shadow:none}
-.print .caption{height:13%;display:flex;align-items:center;font:clamp(19px,calc(.073 * var(--print)),35px)/1 Book,Georgia,serif}
+.print .caption{height:13%;display:flex;align-items:center;font:clamp(15px,calc(.073 * var(--print)),35px)/1 Book,Georgia,serif}
 .print .expand{bottom:auto;right:7%;top:6%;opacity:0}
 .print[data-slot="0"] .expand{opacity:1}
 .turns{display:flex;align-items:center;justify-content:center;gap:20px;z-index:5}
@@ -231,33 +231,33 @@ body:has(#viewer[open]){overflow:hidden}
   #open{margin-top:3.1dvh}
   .float{width:min(64vw,33.8dvh,466px)}
   .open-label{margin-top:1.7dvh}
-  .album{--print:min(67vw,48dvh,560px);--shift:54%;padding-top:calc(var(--top) + 62px)}
+  .album{--print:min(67vw,45dvh,560px);--shift:54%;padding-top:calc(var(--top) + 62px)}
   .album-heading h2{font-size:min(12.6vw,7.5dvh)}
 }
-@media(max-width:760px){
+@media(max-width:760px) and (max-aspect-ratio:5/4), (max-width:619px){
   .controls{--side:max(12px,env(safe-area-inset-right))}
   .glass{padding:0 13px;font-size:13px;gap:7px}
   .utilities{gap:7px}
   #music{min-width:104px}
-  .inside{padding-top:calc(var(--top) + 60px);padding-bottom:max(30px,env(safe-area-inset-bottom));gap:22px}
+  .inside{padding-top:calc(var(--top) + 54px);padding-bottom:var(--bottom);gap:14px}
   .spread{width:min(90vw,470px);display:flex;flex-direction:column}
   .picture-page{padding:4.65cqw 4.65cqw 0;border-radius:5px 5px 0 0;border-width:1px 1px 0}
   .picture-page::after,.letter::after,.tl,.tr{display:none}
-  .portrait{aspect-ratio:1.09}
-  .portrait img{object-position:50% 55%}
+  .portrait{aspect-ratio:1.235}
+  .portrait img{object-position:50% 56%}
   .picture-page::before{inset:2.7cqw 2.7cqw 0;border-bottom:0}
-  .letter{padding:6cqw 8.2cqw 10cqw;transform-origin:50% 0;border-radius:0 0 5px 5px;border-width:0 1px 1px}
+  .letter{padding:4.7cqw 8.2cqw 7.4cqw;transform-origin:50% 0;border-radius:0 0 5px 5px;border-width:0 1px 1px}
   .letter::before{inset:0 2.7cqw 2.7cqw;border-top:0}
   .corner{width:10cqw;height:10cqw;bottom:3cqw}
   .bl{left:3cqw}.br{right:3cqw}
   .letter .year{font-size:clamp(16px,5.2cqw,20px)}
-  .letter h2{font-size:12.9cqw;margin:3.2cqw 0 3cqw}
-  .message{font-size:clamp(18px,5.62cqw,23px);line-height:1.27;text-wrap:pretty}
+  .letter h2{font-size:12.9cqw;margin:2.6cqw 0 2.2cqw}
+  .message{font-size:clamp(18px,5.45cqw,23px);line-height:1.255;text-wrap:pretty}
   .message p+p{margin-top:2.6cqw}
-  .signoff{font-size:clamp(17px,5cqw,22px);margin-top:4.6cqw}
-  .signature{font-size:11cqw;margin:1cqw 0 2cqw}
-  .names{font-size:clamp(12.5px,3.5cqw,15px);letter-spacing:0}
-  .open-label{min-height:46px;font-size:19px}
+  .signoff{font-size:clamp(17px,5cqw,22px);margin-top:3.5cqw}
+  .signature{font-size:11cqw;margin:.8cqw 0 1.5cqw}
+  .names{font-size:clamp(13px,3.6cqw,15px);letter-spacing:0}
+  .open-label,.action{min-height:46px;font-size:19px}
   .album .turns{gap:13px}
   .viewer-body .turns{gap:8px}
 }
@@ -280,11 +280,50 @@ body:has(#viewer[open]){overflow:hidden}
   .album-heading h2{font-size:8dvh}
   .album .turns .circle{width:44px;height:44px}
   .album .replay{position:absolute;bottom:12px;right:14px;margin:0}
-  .print .caption{font-size:clamp(13px,4dvh,18px)}
+  .print .caption{font-size:clamp(13px,3.8dvh,18px)}
   .viewer-body{grid-template-rows:100%;padding:7px 60px}
   .viewer-body .turns{position:absolute;left:7px;right:7px;top:50%;justify-content:space-between;pointer-events:none}
   .viewer-body .counter{position:absolute;bottom:-30dvh;left:0;writing-mode:vertical-rl;font-size:14px;text-align:left;display:none}
   .viewer-body .circle{pointer-events:auto}
+}
+
+/* Keep the controls visible on short displays, without shrinking the letter's text. */
+@media(max-aspect-ratio:9/10) and (max-height:730px){
+  .cover{padding-bottom:16dvh}
+  .beacon{width:6.35dvh}
+  .star-line{margin-bottom:1.15dvh}
+  h1{font-size:min(20vw,11dvh)}
+  .float{width:min(64vw,32dvh)}
+  #open{margin-top:2.8dvh}
+  .album{--print:min(67vw,calc(63dvh - 162px));padding-top:calc(var(--top) + 53px);padding-bottom:var(--bottom)}
+  .album-heading h2{font-size:min(12.6vw,7dvh)}
+  .deck{margin:2.7dvh 0 3dvh}
+  .replay{margin-top:11px}
+}
+@media(max-aspect-ratio:9/10) and (max-height:530px){
+  .cover{padding-bottom:13dvh}
+  .beacon{width:5dvh}
+  h1{font-size:10.3dvh}
+  .float{width:min(60vw,31.5dvh)}
+  .open-label{min-height:44px;margin-top:1.1dvh}
+  .album{--print:min(65vw,calc(61dvh - 137px))}
+  .print .caption{font-size:calc(.078 * var(--print))}
+  .album .turns .circle{width:44px;height:44px}
+  .album-heading .year{display:none}
+}
+@media(min-width:620px) and (max-width:850px) and (min-aspect-ratio:5/4){
+  .inside{gap:14px;padding-bottom:var(--bottom)}
+  .spread{width:min(92vw,745px)}
+  .message{font-size:clamp(16px,2.52cqw,18px);line-height:1.22}
+  .letter{padding:4.1cqw 4.8cqw}
+  .letter h2{font-size:6.38cqw}
+  .names{font-size:12px}
+  .signoff{font-size:16px}
+}
+@media(min-aspect-ratio:9/10) and (min-height:581px) and (max-height:710px){
+  .inside{padding-bottom:var(--bottom);gap:15px}
+  .album{padding-top:calc(var(--top) + 7px);padding-bottom:var(--bottom)}
+  .album .deck{margin:2.8dvh 0 3.2dvh}
 }
 .still *, .still *::before, .still *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){
@@ -298,5 +337,5 @@ body:has(#viewer[open]){overflow:hidden}
 .opening .slip{position:absolute;z-index:1;inset:auto;top:4%;left:50%;transform-origin:0 0;max-width:none;filter:drop-shadow(0 -2px 4px #2f140f70)}
 .slip .words,.slip .expand{visibility:hidden}
 .slip .letter::after{background:linear-gradient(to right,#6d462347,transparent 8%),url("star.svg") center/20% auto no-repeat}
-@media(max-width:760px){.slip .letter{display:none}}
+@media(max-width:760px) and (max-aspect-ratio:5/4), (max-width:619px){.slip .letter{display:none}}
 [data-scene="album"] #back .icon{transform:rotate(180deg)}

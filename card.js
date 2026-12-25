@@ -233,9 +233,9 @@ async function openCard() {
   startMusic();
   window.scrollTo(0,0);
   const spread = $('.inside .spread'), photo = $('.inside .portrait');
-  const envelope = $('.envelope'), flap = $('.flap'), pocket = $('.pocket');
+  const envelope = $('.envelope'), flap = $('.flap');
   const button = opener.getBoundingClientRect();
-  const small = matchMedia('(max-width:760px)').matches;
+
   let slip;
   try {
     body.classList.add('opening');
@@ -245,6 +245,7 @@ async function openCard() {
     if (!still && envelope.animate) {
       const box = envelope.getBoundingClientRect();
       const target = spread.getBoundingClientRect();
+      const small = getComputedStyle(spread).flexDirection === 'column';
       const paperHeight = small ? $('.inside .picture-page').offsetHeight : target.height;
       const scale = Math.min(.9*box.width/target.width, .915*box.height/paperHeight);
       slip = spread.cloneNode(true);
