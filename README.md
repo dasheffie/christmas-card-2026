@@ -2,7 +2,11 @@
 
 [Open the Sheffield family Christmas card](https://dasheffie.github.io/christmas-card-2026/)
 
-Open the envelope to read our Christmas letter. Choose **Our year in photos** to browse the album. Swipe or use the arrow keys to turn the photos. Tap a photo to see it in full, then use the close button or Escape to return.
+Open the envelope to read our Christmas letter. Tap the red **See our year in photos** ribbon to browse the album. Swipe or use the arrow keys to turn the photos. Tap a photo to see it in full, then use the close button or Escape to return.
+
+## Personalize a link
+
+Add `?to=smith` to the card address to greet the Smith Family. The [Smith Family example](https://dasheffie.github.io/christmas-card-2026/?to=smith) also works with a trailing slash after the name. Use `+` for spaces, as in `?to=de+la+Cruz`. Mixed capitalization such as `?to=McKay` is preserved. The name is visible in the link. For a general greeting, share the original address without `?to=`.
 
 ## About the card
 

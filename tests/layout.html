@@ -30,11 +30,11 @@
 <script>
   const views = {
     Phones:[[320,568],[390,844],[430,932]],
-    Landscape:[[844,390],[667,375]],
+    Landscape:[[844,390],[667,375],[568,320]],
     Tablets:[[768,1024],[1024,768]],
     Laptop:[[1280,720]],
     Desktop:[[1920,1080]],
-    All:[[320,480],[320,568],[360,800],[390,844],[430,932],[375,667],[768,1024],[820,1180],[1024,768],[1280,720],[1440,900],[1920,1080],[844,390],[667,375]]
+    All:[[320,480],[320,568],[360,800],[390,844],[430,932],[375,667],[768,1024],[820,1180],[1024,768],[1280,720],[1440,900],[1920,1080],[844,390],[667,375],[568,320]]
   };
   const find = selector => document.querySelector(selector);
   const screens = () => Array.from(document.querySelectorAll('iframe'));
@@ -49,7 +49,9 @@
       const wrap = document.createElement('section'), title = document.createElement('p'), frame = document.createElement('iframe');
       title.textContent = w+'×'+h;
       frame.title = title.textContent;
-      frame.src='../?layout=3';
+      const params = new URLSearchParams(location.search);
+      params.set('layout','4');
+      frame.src='../?'+params;
       frame.width=w; frame.height=h;
       frame.style.transform='scale('+Math.max(.1,scale)+')';
       wrap.style.width=Math.max(w*scale,72)+'px';wrap.style.height=(h*scale+28)+'px';
@@ -129,11 +131,15 @@
       const issues=[];
       const name=t=>t.id||t.className||t.localName;
       if(el.scrollWidth>el.clientWidth)issues.push('horizontal overflow');
-      for(const t of d.querySelectorAll('button:not([aria-hidden=true]), h1, h2, .sender, .names, .year, .message, .signature')){
+      for(const t of d.querySelectorAll('button:not([aria-hidden=true]), h1, h2, #recipient, .sender, .names, .year, .message, .signature')){
         if(!t.offsetWidth)continue;
         const r=t.getBoundingClientRect();
         if(t.localName==='button' && (t.offsetWidth<44 || t.offsetHeight<44))issues.push(name(t)+' small target');
         if(r.left < -1 || r.right>el.clientWidth+1 || t.scrollWidth>t.clientWidth+8)issues.push(name(t)+' overflow');
+        if(t.id==='seePhotos' && !f.contentWindow.scrollY){
+          if(r.top<0 || r.bottom>el.clientHeight) issues.push('album invitation off screen');
+          if(!t.contains(d.elementFromPoint(r.x+r.width/2,r.y+r.height/2))) issues.push('album invitation covered');
+        }
       }
       if([...d.images].some(i=>i.src && i.complete && !i.naturalWidth))issues.push('image error');
       const extra=Math.max(0,el.scrollHeight-el.clientHeight);

@@ -26,6 +26,30 @@ let index = 0, zoomIndex = 0, noticeTimer, audioSerial = 0;
 let albumScroll = 0;
 const animations = new Set();
 
+// Keep the greeting in the current link. A missing or malformed name leaves
+// the original cover in place, including when someone shares the base URL.
+function familyFromLink(search) {
+  const value = new URLSearchParams(search).get('to') || '';
+  let name = value.normalize('NFC').replace(/[\s/]+$/u, '').trim()
+    .replace(/[\s_]+/gu, ' ').replace(/\s+family$/i, '');
+  if (name.length > 64 || !/\p{L}/u.test(name) ||
+      !/^[\p{L}\p{M} .'’ʻʼ&‐‑-]+$/u.test(name)) return '';
+  // Explicit mixed case keeps spellings such as McKay and de la Cruz.
+  if (name === name.toLowerCase() || name === name.toUpperCase()) {
+    name = name.toLowerCase().replace(/(^|[ '’ʻʼ‐‑-])(\p{L})/gu,
+      (_, separator, letter) => separator + letter.toUpperCase());
+  }
+  return name + ' Family';
+}
+const family = familyFromLink(location.search);
+if (family) {
+  const recipient = $('#recipient');
+  recipient.textContent = family;
+  recipient.style.setProperty('--characters', Array.from(family).length);
+  recipient.hidden = false;
+  cover.classList.add('personalized');
+}
+
 function play(el, frames, duration, delay = 0, easing = out, fill = 'backwards') {
   if (still || !el.animate) return Promise.resolve();
   const effect = el.animate(frames, {duration, delay, easing, fill});
@@ -249,6 +273,8 @@ async function openCard() {
       const paperHeight = small ? $('.inside .picture-page').offsetHeight : target.height;
       const scale = Math.min(.9*box.width/target.width, .915*box.height/paperHeight);
       slip = spread.cloneNode(true);
+      // The envelope's miniature stays decorative. Only the real letter owns the button.
+      slip.querySelector('#seePhotos').remove();
       slip.classList.add('slip');
       slip.setAttribute('aria-hidden','true');
       slip.inert = true;
@@ -301,9 +327,11 @@ opener.onclick = openCard;
 function greet(){
   rise($('.star-line'),0,6);
   rise($('h1'),80,15);
-  rise($('.sender'),170,10);
-  rise($('.occasion .year'),220,9);
-  rise(opener,270,18);
+  if (family) rise($('#recipient'),170,9);
+  const delay = family ? 90 : 0;
+  rise($('.sender'),170+delay,10);
+  rise($('.occasion .year'),220+delay,9);
+  rise(opener,270+delay,18);
 }
 function replay() {
   if (busy) return;

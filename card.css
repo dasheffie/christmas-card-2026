@@ -48,7 +48,7 @@ main{position:relative;isolation:isolate;overflow:clip}
 .controls{position:absolute;z-index:10;top:var(--top);left:max(var(--side),env(safe-area-inset-left));right:var(--side);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 .controls button{pointer-events:auto}
 .utilities{display:flex;gap:10px;margin-left:auto}
-.glass,.action,.open-label,.expand{
+.glass,.open-label,.expand{
   gap:9px;white-space:nowrap;position:relative;
   color:#fff9e9;
   background:#061933ad;
@@ -59,7 +59,7 @@ main{position:relative;isolation:isolate;overflow:clip}
   letter-spacing:.015em;padding:0 17px;
   transition:background .28s,box-shadow .28s,border-color .28s,transform .4s var(--spring);
 }
-.glass .icon,.action .icon,.open-label .icon{color:var(--gold)}
+.glass .icon,.open-label .icon{color:var(--gold)}
 .glass.circle,.expand{width:44px;height:44px;padding:0;border-radius:50%}
 #music{min-width:117px}
 #music .icon{width:17px;height:17px}
@@ -96,6 +96,28 @@ h1{font-size:min(10.6vw,15.9dvh,178px);line-height:1.08;text-wrap:nowrap;letter-
 .year::before,.year::after{content:"";width:2.8em;height:6px;background:linear-gradient(90deg,transparent,currentColor 75%) center left / calc(100% - 6px) 1px no-repeat,linear-gradient(45deg,transparent 27%,currentColor 28% 72%,transparent 73%) center right/6px 6px no-repeat;clip-path:polygon(0 42%,calc(100% - 6px) 42%,calc(100% - 3px) 0,100% 50%,calc(100% - 3px) 100%,calc(100% - 6px) 58%,0 58%)}
 .year::after{transform:scaleX(-1)}
 
+/* Personalized covers keep the greeting as real text, even for names that
+   need two lines. Reserve the envelope's space on short screens. */
+#recipient{
+  display:block;width:89vw;margin:.12em auto .17em;
+  color:var(--gold);font:clamp(20px,min(6dvh,156vw / var(--characters)),72px)/1.08 Book,Georgia,serif;
+  letter-spacing:.023em;text-wrap:balance;overflow-wrap:anywhere;
+  text-shadow:0 2px 8px #061830,0 0 24px #ffce7438;
+}
+.personalized{padding-bottom:max(var(--bottom),8dvh)}
+.personalized .sender{font-size:clamp(14px,min(1.91vw,2.4dvh),30px);letter-spacing:.2em}
+.personalized #open{margin-top:2.8dvh}
+@media(max-aspect-ratio:9/10){
+  .cover.personalized{padding-bottom:max(var(--bottom),15dvh)}
+  .personalized .sender{font-size:clamp(12px,min(3.98vw,2.15dvh),23px);letter-spacing:.15em}
+  #recipient{font-size:clamp(20px,min(5.2dvh,10vw,156vw / var(--characters)),57px);margin-top:.35em}
+}
+@media(max-height:580px){
+  .cover.personalized{padding-bottom:var(--bottom)}
+  .personalized .open-label{margin-top:1dvh}
+  .personalized #open{margin-top:1.6dvh}
+}
+
 /* Independent paper layers turn around the actual fold of the illustrated flap. */
 #open{display:flex;flex-direction:column;margin-top:clamp(20px,3.65dvh,50px);position:relative;outline-offset:9px;border-radius:8px}
 .float{width:clamp(245px,min(36vw,45.8dvh),500px);display:block;animation:float 5.8s cubic-bezier(.45,0,.55,1) infinite alternate;filter:drop-shadow(0 22px 19px #010b1b80) drop-shadow(0 4px 5px #020b1861)}
@@ -116,8 +138,7 @@ h1{font-size:min(10.6vw,15.9dvh,178px);line-height:1.08;text-wrap:nowrap;letter-
 .pocket{z-index:2;clip-path:polygon(0 8%,39.3% 54.2%,39% 63%,42% 70%,46% 74%,51% 75%,56% 72%,59% 66%,60.1% 60%,59.3% 55%,100% 8%,100% 100%,0 100%)}
 .shimmer{z-index:4;mask-image:linear-gradient(112deg,transparent 38%,#000 48%,transparent 57%);mask-size:320% 100%;filter:brightness(1.25);opacity:.55;animation:sheen 8s 1s linear infinite both}
 @keyframes sheen{0%{mask-position:100% 0}23%,100%{mask-position:0 0}}
-.open-label,.action{display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:0 24px;min-height:50px;border-color:#f7d598b5;background:#051932d9;box-shadow:0 5px 18px #0005,inset 0 0 16px #d49c3626;font:clamp(18px,2.45dvh,25px)/1 Book,Georgia,serif;letter-spacing:.02em}
-.open-label{margin-top:clamp(14px,2.4dvh,35px)}
+.open-label{display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:0 24px;min-height:50px;border-color:#f7d598b5;background:#051932d9;box-shadow:0 5px 18px #0005,inset 0 0 16px #d49c3626;font:clamp(18px,2.45dvh,25px)/1 Book,Georgia,serif;letter-spacing:.02em;margin-top:clamp(14px,2.4dvh,35px)}
 .open-label .icon,.action .icon{width:21px;transition:transform .42s var(--settle)}
 .opening .float,.opening .envelope{animation-play-state:paused;transition:none;transform:none;filter:none}
 .opening .pocket{clip-path:polygon(0 8%,39.2% 55%,39% 62%,49.8% 81%,61% 61%,61% 54%,100% 8%,100% 100%,0 100%)}
@@ -128,7 +149,7 @@ h1{font-size:min(10.6vw,15.9dvh,178px);line-height:1.08;text-wrap:nowrap;letter-
 .opening .spread{position:relative}
 
 /* One piece of folded stationery, stacked vertically on a phone. */
-.inside{padding-bottom:max(var(--bottom),4dvh);gap:clamp(17px,3.4dvh,38px)}
+.inside{padding-bottom:max(var(--bottom),4dvh)}
 .spread{width:clamp(750px,min(86vw,calc(145dvh - 190px)),1190px);max-width:94vw;display:grid;grid-template-columns:1fr 1fr;filter:drop-shadow(0 20px 32px #020c20ab);color:var(--ink);perspective:1600px;container-type:inline-size}
 .paper{
   background:#fff5df url("paper.svg");position:relative;box-shadow:inset 0 0 30px #b8956115;
@@ -150,7 +171,7 @@ h1{font-size:min(10.6vw,15.9dvh,178px);line-height:1.08;text-wrap:nowrap;letter-
 .tr{top:1.75cqw;right:1.75cqw;transform:scaleX(-1)}
 .bl{bottom:1.75cqw;left:1.75cqw;transform:scaleY(-1)}
 .br{bottom:1.75cqw;right:1.75cqw;transform:rotate(180deg)}
-.words{display:flex;align-items:center;flex-direction:column;width:100%}
+.words{display:flex;align-items:center;flex-direction:column;width:100%;min-width:0}
 .letter .year{color:#916521;font-size:max(17px,2.05cqw)}
 .letter h2{font-size:6.15cqw;line-height:1.12;white-space:nowrap;color:var(--red);margin:2.2cqw 0 2cqw}
 .message,.signoff{font-family:Book,Georgia,serif;line-height:1.31;font-size:max(18px,2.22cqw);letter-spacing:-.006em}
@@ -159,7 +180,54 @@ h1{font-size:min(10.6vw,15.9dvh,178px);line-height:1.08;text-wrap:nowrap;letter-
 .signoff{margin-top:2.1cqw;font-size:max(17px,2cqw);width:100%}
 .signature{font-size:4.9cqw;line-height:1.27;color:var(--red);margin:.42cqw 0 .75cqw}
 .names{font:clamp(13px,1.44cqw,17px)/1.4 Sans,Arial,sans-serif;letter-spacing:.012em;text-wrap:balance}
-.action{padding:0 26px}
+/* The album invitation is a satin ribbon on the stationery, with the
+   same cream-edged prints that fan out in the album. */
+.action{
+  position:relative;isolation:isolate;flex:none;
+  width:40cqw;margin-top:2.45cqw;padding:0 1.06em;
+  color:var(--cream);font:clamp(16px,2.18cqw,26px)/1.12 Book,Georgia,serif;
+  letter-spacing:.008em;text-shadow:0 1px 2px #480511;
+  filter:drop-shadow(0 .2em .16em #65371a44);
+  transition:transform .42s var(--spring);
+}
+.action:focus-visible{outline:3px solid var(--night);outline-offset:4px}
+.action::before,.action::after{
+  content:"";position:absolute;z-index:-1;inset:18% auto -.34em 0;width:1.82em;
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%,27% 50%);
+  background:linear-gradient(90deg,transparent 45%,#47040d 88%),
+    linear-gradient(#8a1325 7%,#deb472 7% 9%,#a22534 9%,#771021 91%,#dbab63 91% 93%,#811421 93%);
+}
+.action::after{left:auto;right:0;transform:scaleX(-1)}
+.ribbon{
+  position:relative;display:flex;align-items:center;justify-content:space-around;
+  width:100%;min-height:max(48px,2.77em);gap:.45em;padding:.24em .63em .24em .76em;
+  background:linear-gradient(98deg,#801525,#ae2435 18%,#911327 68%,#a62032 91%,#7f1220);
+  border-radius:3px;box-shadow:inset 0 1px #ffd29b80,inset 0 -2px #53091680,0 3px 4px #59041040;
+}
+.ribbon::before,.ribbon::after{content:"";position:absolute;inset:0;pointer-events:none}
+.ribbon::before{inset:.18em 0;border-block:1px solid #f8cd80cc}
+.ribbon::after{
+  background:linear-gradient(112deg,transparent 39%,#fff6cb36 48%,transparent 57%) 100% 0 / 320% 100% no-repeat;
+}
+.ribbon-arrow{
+  display:grid;place-items:center;flex:none;width:1.33em;aspect-ratio:1;border-radius:50%;
+  background:linear-gradient(145deg,#fff5ce,#f4c578);color:#741421;box-shadow:0 1px 4px #3e001970;
+}
+.ribbon-arrow .icon{width:.91em;height:.91em;stroke-width:2.2}
+.snapshots{position:relative;flex:none;width:3.1em;height:2em}
+.snapshots img{
+  position:absolute;top:0;left:50%;width:1.66em;height:2.02em;margin-left:-.83em;
+  object-fit:cover;background:#fff4df;border:.09em solid #fff4df;border-bottom-width:.22em;
+  box-shadow:0 .1em .22em #3a001580;border-radius:1px;
+  transform:translateX(var(--offset)) rotate(var(--angle));transition:transform .53s var(--spring);
+}
+.snapshots img:first-child{--offset:-42%;--angle:-15deg}
+.snapshots img:nth-child(2){--offset:42%;--angle:15deg;object-position:50% 96%}
+.snapshots img:last-child{transform:translateY(-5%);object-position:50% 40%}
+[data-scene="letter"] .snapshots img:not(:last-child){animation:fan .78s .17s var(--spring) backwards}
+[data-scene="letter"] .ribbon::after{animation:foil 1.45s .95s var(--out)}
+@keyframes fan{from{transform:translateX(0) rotate(0)}}
+@keyframes foil{from{background-position:100% 0}to{background-position:0 0}}
 
 /* The two exposed prints are also the previous and next controls. */
 .album,#viewer{
@@ -216,9 +284,12 @@ body:has(#viewer[open]){overflow:hidden}
 .full-image img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 12px 47px #0007;user-select:none;-webkit-user-drag:none}
 .viewer-body .counter{min-width:130px;font-size:clamp(17px,2.2vw,23px);letter-spacing:normal;max-width:55vw}
 @media(hover:hover) and (pointer:fine){
-  .glass:hover,.action:hover,#open:hover .open-label{background-color:#163254f2;box-shadow:0 3px 12px #020e2633,0 0 22px #ffd18c1c;border-color:#ffde99}
+  .glass:hover,#open:hover .open-label{background-color:#163254f2;box-shadow:0 3px 12px #020e2633,0 0 22px #ffd18c1c;border-color:#ffde99}
   #open:hover .envelope{transform:translateY(-4px) scale(1.03)}
-  #open:hover .icon,.action:hover .icon{transform:translateX(4px)}
+  #open:hover .icon{transform:translateX(4px)}
+  .action:hover{transform:translateY(-2px) scale(1.025)}
+  .action:hover .icon{transform:translateX(2px)}
+  .action:hover .snapshots img:not(:last-child){transform:translateX(calc(var(--offset) * 1.2)) rotate(calc(var(--angle) * 1.25))}
   .portrait:hover img{transform:scale(1.028)}
   .print[data-slot="1"]:hover,.print[data-slot="-1"]:hover{filter:brightness(.98);--lift:-3%}
   .print[data-slot="0"]:hover .expand,.portrait:hover .expand{transform:scale(1.1)}
@@ -242,19 +313,19 @@ body:has(#viewer[open]){overflow:hidden}
   .album{--print:min(67vw,45dvh,560px);--shift:54%;padding-top:calc(var(--top) + 62px)}
   .album-heading h2{font-size:min(12.6vw,7.5dvh)}
 }
-@media(max-width:760px) and (max-aspect-ratio:5/4), (max-width:619px){
+@media(max-width:760px) and (max-aspect-ratio:5/4), (max-width:539px){
   .controls{--side:max(12px,env(safe-area-inset-right))}
   .glass{padding:0 13px;font-size:13px;gap:7px}
   .utilities{gap:7px}
   #music{min-width:104px}
-  .inside{padding-top:calc(var(--top) + 54px);padding-bottom:var(--bottom);gap:14px}
+  .inside{padding-bottom:var(--bottom)}
   .spread{width:min(90vw,470px);display:flex;flex-direction:column}
   .picture-page{padding:4.65cqw 4.65cqw 0;border-radius:5px 5px 0 0;border-width:1px 1px 0}
   .picture-page::after,.letter::after,.tl,.tr{display:none}
   .portrait{aspect-ratio:1.235}
   .portrait img{object-position:50% 56%}
   .picture-page::before{inset:2.7cqw 2.7cqw 0;border-bottom:0}
-  .letter{padding:4.7cqw 8.2cqw 7.4cqw;transform-origin:50% 0;border-radius:0 0 5px 5px;border-width:0 1px 1px}
+  .letter{padding:0 8.2cqw 7.4cqw;transform-origin:50% 0;border-radius:0 0 5px 5px;border-width:0 1px 1px}
   .letter::before{inset:0 2.7cqw 2.7cqw;border-top:0}
   .corner{width:10cqw;height:10cqw;bottom:3cqw}
   .bl{left:3cqw}.br{right:3cqw}
@@ -265,7 +336,8 @@ body:has(#viewer[open]){overflow:hidden}
   .signoff{font-size:clamp(17px,5cqw,22px);margin-top:3.5cqw}
   .signature{font-size:11cqw;margin:.8cqw 0 1.5cqw}
   .names{font-size:clamp(13px,3.6cqw,15px);letter-spacing:0}
-  .open-label,.action{min-height:46px;font-size:19px}
+  .open-label{min-height:46px;font-size:19px}
+  .action{order:-1;width:103cqw;font-size:clamp(16px,5.54cqw,26px);margin:-.12em 0 4.8cqw;z-index:2}
   .album .turns{gap:13px}
   .viewer-body .turns{gap:8px}
 }
@@ -319,8 +391,8 @@ body:has(#viewer[open]){overflow:hidden}
   .album .turns .circle{width:44px;height:44px}
   .album-heading .year{display:none}
 }
-@media(min-width:620px) and (max-width:850px) and (min-aspect-ratio:5/4){
-  .inside{gap:14px;padding-bottom:var(--bottom)}
+@media(min-width:540px) and (max-width:850px) and (min-aspect-ratio:5/4){
+  .inside{padding-bottom:var(--bottom)}
   .spread{width:min(92vw,745px)}
   .message{font-size:clamp(16px,2.52cqw,18px);line-height:1.22}
   .letter{padding:4.1cqw 4.8cqw}
@@ -329,9 +401,17 @@ body:has(#viewer[open]){overflow:hidden}
   .signoff{font-size:16px}
 }
 @media(min-aspect-ratio:9/10) and (min-height:581px) and (max-height:710px){
-  .inside{padding-bottom:var(--bottom);gap:15px}
+  .inside{padding-bottom:var(--bottom)}
   .album{padding-top:calc(var(--top) + 7px);padding-bottom:var(--bottom)}
   .album .deck{margin:2.8dvh 0 3.2dvh}
+}
+@media(min-width:540px) and (min-aspect-ratio:5/4) and (max-height:580px){
+  .action{order:-1;margin:0 0 3cqw}
+}
+@media(min-width:540px) and (max-width:760px) and (min-aspect-ratio:5/4){
+  .action{width:48cqw;padding-inline:.82em}
+  .ribbon{gap:.35em;padding-inline:.45em}
+  .snapshots{width:2.7em;font-size:.88em}
 }
 .still *, .still *::before, .still *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){
@@ -345,5 +425,5 @@ body:has(#viewer[open]){overflow:hidden}
 .opening .slip{position:absolute;z-index:1;inset:auto;top:4%;left:50%;transform-origin:0 0;max-width:none;filter:drop-shadow(0 -2px 4px #2f140f70)}
 .slip .words,.slip .expand{visibility:hidden}
 .slip .letter::after{background:linear-gradient(to right,#6d462347,transparent 8%),url("star.svg") center/20% auto no-repeat}
-@media(max-width:760px) and (max-aspect-ratio:5/4), (max-width:619px){.slip .letter{display:none}}
+@media(max-width:760px) and (max-aspect-ratio:5/4), (max-width:539px){.slip .letter{display:none}}
 [data-scene="album"] #back .icon{transform:rotate(180deg)}
