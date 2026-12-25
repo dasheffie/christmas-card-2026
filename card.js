@@ -269,7 +269,7 @@ async function openCard() {
     if (!still && envelope.animate) {
       const box = envelope.getBoundingClientRect();
       const target = spread.getBoundingClientRect();
-      const small = getComputedStyle(spread).flexDirection === 'column';
+      const small = getComputedStyle(spread).flexDirection.startsWith('column');
       const paperHeight = small ? $('.inside .picture-page').offsetHeight : target.height;
       const scale = Math.min(.9*box.width/target.width, .915*box.height/paperHeight);
       slip = spread.cloneNode(true);

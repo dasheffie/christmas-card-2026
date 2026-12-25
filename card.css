@@ -108,7 +108,7 @@ h1{font-size:min(10.6vw,15.9dvh,178px);line-height:1.08;text-wrap:nowrap;letter-
 .personalized .sender{font-size:clamp(14px,min(1.91vw,2.4dvh),30px);letter-spacing:.2em}
 .personalized #open{margin-top:2.8dvh}
 @media(max-aspect-ratio:9/10){
-  .cover.personalized{padding-bottom:max(var(--bottom),15dvh)}
+  .cover.personalized{padding-bottom:max(var(--bottom),12dvh)}
   .personalized .sender{font-size:clamp(12px,min(3.98vw,2.15dvh),23px);letter-spacing:.15em}
   #recipient{font-size:clamp(20px,min(5.2dvh,10vw,156vw / var(--characters)),57px);margin-top:.35em}
 }
@@ -116,6 +116,10 @@ h1{font-size:min(10.6vw,15.9dvh,178px);line-height:1.08;text-wrap:nowrap;letter-
   .cover.personalized{padding-bottom:var(--bottom)}
   .personalized .open-label{margin-top:1dvh}
   .personalized #open{margin-top:1.6dvh}
+}
+@media(max-height:360px) and (min-aspect-ratio:5/4){
+  .personalized .float{width:43dvh}
+  #recipient{font-size:18px}
 }
 
 /* Independent paper layers turn around the actual fold of the illustrated flap. */
@@ -313,7 +317,7 @@ body:has(#viewer[open]){overflow:hidden}
   .album{--print:min(67vw,45dvh,560px);--shift:54%;padding-top:calc(var(--top) + 62px)}
   .album-heading h2{font-size:min(12.6vw,7.5dvh)}
 }
-@media(max-width:760px) and (max-aspect-ratio:5/4), (max-width:539px){
+@media(max-width:760px) and (aspect-ratio < 5/4), (max-width:539px){
   .controls{--side:max(12px,env(safe-area-inset-right))}
   .glass{padding:0 13px;font-size:13px;gap:7px}
   .utilities{gap:7px}
@@ -409,9 +413,18 @@ body:has(#viewer[open]){overflow:hidden}
   .action{order:-1;margin:0 0 3cqw}
 }
 @media(min-width:540px) and (max-width:760px) and (min-aspect-ratio:5/4){
-  .action{width:48cqw;padding-inline:.82em}
-  .ribbon{gap:.35em;padding-inline:.45em}
-  .snapshots{width:2.7em;font-size:.88em}
+  .action{width:47cqw;padding-inline:.75em;font-size:clamp(15px,2.62cqw,16px)}
+  .ribbon{gap:.26em;padding-inline:.34em}
+  .snapshots{width:2.8em;font-size:.86em}
+}
+/* On very short, narrow windows, keep the ribbon at the top of the paper. */
+@media(max-width:539px) and (min-aspect-ratio:5/4){
+  .spread{flex-direction:column-reverse}
+  .letter{padding:4.65cqw 8.2cqw;border-width:1px 1px 0;border-radius:5px 5px 0 0}
+  .letter::before{inset:2.7cqw 2.7cqw 0;border-top:1px solid #b3823f9c;border-bottom:0}
+  .letter .corner{display:none}
+  .picture-page{padding:0 4.65cqw 4.65cqw;border-width:0 1px 1px;border-radius:0 0 5px 5px}
+  .picture-page::before{inset:0 2.7cqw 2.7cqw;border-bottom:1px solid #b18440bd;border-top:0}
 }
 .still *, .still *::before, .still *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){
@@ -425,5 +438,5 @@ body:has(#viewer[open]){overflow:hidden}
 .opening .slip{position:absolute;z-index:1;inset:auto;top:4%;left:50%;transform-origin:0 0;max-width:none;filter:drop-shadow(0 -2px 4px #2f140f70)}
 .slip .words,.slip .expand{visibility:hidden}
 .slip .letter::after{background:linear-gradient(to right,#6d462347,transparent 8%),url("star.svg") center/20% auto no-repeat}
-@media(max-width:760px) and (max-aspect-ratio:5/4), (max-width:539px){.slip .letter{display:none}}
+@media(max-width:760px) and (aspect-ratio < 5/4), (max-width:539px){.slip .letter{display:none}}
 [data-scene="album"] #back .icon{transform:rotate(180deg)}
