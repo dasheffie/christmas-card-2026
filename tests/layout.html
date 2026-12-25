@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Christmas card layout checks</title>
+<style>
+  body{margin:12px;font:15px system-ui,sans-serif;background:#172330;color:#fff}
+  button{background:#283e56;color:inherit;font:inherit;border:1px solid #9bb6cb;padding:9px;border-radius:5px;cursor:pointer}
+  button[aria-pressed=true]{background:#eff2f6;color:#152337}
+  button:focus-visible{outline:3px solid #e5b962}
+  nav,main,footer{display:flex;gap:10px;flex-wrap:wrap;align-items:start}
+  main{margin:12px 0;justify-content:center}
+  iframe{border:0;transform-origin:top left}
+  section{position:relative}p{margin:0 0 5px}
+  small{display:block;margin:10px 0}
+  output{white-space:pre-wrap;line-height:1.6}
+</style>
+<nav aria-label="Screen sizes"></nav>
+<main></main>
+<footer>
+  <button id="open">Open cards</button>
+  <button id="scroll">Scroll down</button>
+  <button id="photos">Show album</button>
+  <button id="inspect">Check sizes</button>
+</footer>
+<small>Scaled previews use CSS pixels. Open cards turns off audio in each preview.</small>
+<output></output>
+<script>
+  const views = {
+    Phones:[[320,568],[390,844],[430,932]],
+    Landscape:[[844,390],[667,375]],
+    Tablets:[[768,1024],[1024,768]],
+    Laptop:[[1280,720]],
+    Desktop:[[1920,1080]],
+    All:[[320,480],[320,568],[360,800],[390,844],[430,932],[375,667],[768,1024],[820,1180],[1024,768],[1280,720],[1440,900],[1920,1080],[844,390],[667,375]]
+  };
+  const find = selector => document.querySelector(selector);
+  const screens = () => Array.from(document.querySelectorAll('iframe'));
+  function render(group){
+    find('main').replaceChildren();
+    find('output').textContent = '';
+    document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===group)));
+    const sizes = views[group];
+    const limit = Math.min(1,(innerWidth-35-sizes.length*10)/sizes.reduce((a,[w])=>a+w,0));
+    for(const [w,h] of sizes){
+      const scale=group==='All' ? .1 : Math.min(limit,(innerHeight-185)/h);
+      const wrap = document.createElement('section'), title = document.createElement('p'), frame = document.createElement('iframe');
+      title.textContent = w+'×'+h;
+      frame.title = title.textContent;
+      frame.src='../';
+      frame.width=w; frame.height=h;
+      frame.style.transform='scale('+Math.max(.1,scale)+')';
+      wrap.style.width=w*scale+'px';wrap.style.height=(h*scale+28)+'px';
+      wrap.append(title,frame);
+      find('main').append(wrap);
+    }
+  }
+  for(const name of Object.keys(views)){
+    const b=document.createElement('button');
+    b.textContent=name;b.onclick=()=>render(name);
+    find('nav').append(b);
+  }
+  render('Phones');
+  find('#open').onclick=()=>screens().forEach(f=>{
+    const d=f.contentDocument;
+    d.querySelector('#music[aria-pressed=true]')?.click();
+    d.querySelector('#open')?.click();
+  });
+  find('#photos').onclick=()=>screens().forEach(f=>f.contentDocument.querySelector('.inside:not([hidden]) #seePhotos')?.click());
+  find('#scroll').onclick=()=>screens().forEach(f=>f.contentWindow.scrollBy(0,410));
+  find('#inspect').onclick=()=>{
+    find('output').textContent=screens().map(f=>{
+      const d=f.contentDocument, el=d.documentElement;
+      if(!d.body?.dataset.scene)return f.title+' Loading…';
+      const issues=[];
+      const name=t=>t.id||t.className||t.localName;
+      if(el.scrollWidth>el.clientWidth)issues.push('horizontal overflow');
+      for(const t of d.querySelectorAll('button:not([aria-hidden=true]), h1, h2, .sender, .names, .year, .message, .signature')){
+        if(!t.offsetWidth)continue;
+        const r=t.getBoundingClientRect();
+        if(t.localName==='button' && (t.offsetWidth<44 || t.offsetHeight<44))issues.push(name(t)+' small target');
+        if(r.left < -1 || r.right>el.clientWidth+1 || t.scrollWidth>t.clientWidth+8)issues.push(name(t)+' overflow');
+      }
+      if([...d.images].some(i=>i.src && i.complete && !i.naturalWidth))issues.push('image error');
+      const extra=Math.max(0,el.scrollHeight-el.clientHeight);
+      return [f.title,d.body.dataset.scene,extra?'scroll '+extra+'px':'fits',issues.join(', ')||'OK'].join('    ');
+    }).join('\n');
+  };
+</script>
+</html>
