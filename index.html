@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061830">
+  <meta name="description" content="A Christmas letter and a few favorite memories from David, Rolene, Clark, Cayson &amp; Kinley Sheffield.">
+  <meta name="robots" content="noindex, noarchive">
+  <title>Merry Christmas from the Sheffields · 2026</title>
+  <link rel="canonical" href="https://dasheffie.github.io/christmas-card-2026/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dasheffie.github.io/christmas-card-2026/">
+  <meta property="og:title" content="Merry Christmas from the Sheffield Family">
+  <meta property="og:description" content="Open our 2026 Christmas card. With love, David, Rolene, Clark, Cayson &amp; Kinley">
+  <meta property="og:image" content="https://dasheffie.github.io/christmas-card-2026/assets/christmas.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A Christmas card from the Sheffield family above a snowy village at night.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="star.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/script.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/book.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="card.css">
+  <script defer src="card.js"></script>
+</head>
+<body data-scene="cover">
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="symbols">
+    <defs>
+      <symbol id="snowflake" viewBox="0 0 24 24">
+        <path d="M12 2v20m-3-18 3 3 3-3M9 20l3-3 3 3M3.34 7l17.32 10M3.6 10.6l4-1.1-1-4.1m10.8 13.2-1-4.1 4-1.1M3.34 17 20.66 7M3.6 13.4l4 1.1-1 4.1M17.4 5.4l-1 4.1 4 1.1"/>
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+      <symbol id="undo" viewBox="0 0 24 24"><path d="M3.5 9A9 9 0 1 1 4 16M3 3v6h6"/></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+      <symbol id="notes" viewBox="0 0 24 24"><path d="M8.5 17.5V6L20 3v12M8.5 10 20 7"/><ellipse cx="5.5" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="15.5" rx="3" ry="2.5"/></symbol>
+      <symbol id="star" viewBox="0 0 80 100">
+        <path d="M40 0 43 37 60 22 47 40 79 44 47 47 59 65 43 51 40 100 37 51 21 65 33 47 1 44 33 40 20 22 37 37Z" stroke="none" fill="currentColor"/>
+        <path d="M40 12 41 43 68 44 41 45 40 79 39 45 12 44 39 43Z" stroke="none" fill="white"/>
+      </symbol>
+      <symbol id="corner" viewBox="0 0 64 64">
+        <path d="M2 60C2 20 26 31 25 19s-18-4-10 3C5 15 19 8 24 13 34 23 17 33 9 21S6 6 6 6s4-3 16 4c12 8 1 25-9 14-5-5 2-19 9-9-7-8-15 9-3 10S20 2 60 2" stroke-width="1" fill="none"/>
+        <path d="M3 45l3 5-3 5-3-5 3-5M45 3l5-3 5 3-5 3-5-3M29 29l2-5 2 5 5 2-5 2-2 5-2-5-5-2Z" fill="currentColor" stroke="none"/>
+      </symbol>
+    </defs>
+  </svg>
+  <div class="winter" aria-hidden="true">
+    <picture>
+      <source media="(max-aspect-ratio: 9/10)" srcset="assets/eve-tall.webp">
+      <img fetchpriority="high" src="assets/eve.webp" alt="">
+    </picture>
+    <div class="shade"></div>
+    <canvas id="snow"></canvas>
+  </div>
+  <audio id="soundtrack" preload="none" loop src="assets/a-light-in-the-window.mp3"></audio>
+
+  <header class="controls" aria-label="Card controls">
+    <button class="glass" id="back" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#undo"/></svg><span>Replay</span>
+    </button>
+    <div class="utilities">
+      <button id="motion" class="glass circle" aria-label="Animation" aria-pressed="true" title="Pause animation">
+        <svg class="icon" aria-hidden="true"><use href="#snowflake"/></svg>
+      </button>
+      <button id="music" class="glass" aria-pressed="true" aria-label="Music" title="Music will start when you open the card. Turn music off">
+        <svg class="icon" aria-hidden="true"><use href="#notes"/></svg>
+        <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span id="musicText">Music on</span>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section class="cover" aria-labelledby="title">
+      <div class="occasion">
+        <div class="star-line" aria-hidden="true">
+          <svg class="beacon" viewBox="0 0 80 100"><use href="#star"/></svg>
+        </div>
+        <h1 id="title"><span>Merry</span> <span>Christmas</span></h1>
+        <p class="sender">From the Sheffield Family</p>
+        <p class="year">2026</p>
+      </div>
+      <button id="open" aria-label="Open our Christmas card">
+        <span class="float">
+          <span class="envelope">
+            <span class="mailback"></span>
+            <span class="pocket"></span>
+            <span class="flap">
+              <span class="lining"></span>
+              <img class="outer" src="assets/letter.webp" width="1644" height="957" fetchpriority="high" alt="">
+            </span>
+            <span class="shimmer"></span>
+          </span>
+        </span>
+        <span class="open-label"><span>Open our card</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+      </button>
+    </section>
+
+    <section class="inside" hidden aria-label="Christmas letter">
+      <article class="spread">
+        <div class="picture-page paper">
+          <button class="portrait" aria-label="Enlarge the Sheffield family portrait">
+            <img src="assets/photos/family.jpg" width="1084" height="1536" fetchpriority="low" alt="All five of us in matching plaid pajamas by our Christmas tree.">
+            <span class="expand"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></span>
+          </button>
+        </div>
+        <div class="letter paper">
+          <svg class="corner tl" aria-hidden="true"><use href="#corner"/></svg>
+          <svg class="corner tr" aria-hidden="true"><use href="#corner"/></svg>
+          <svg class="corner bl" aria-hidden="true"><use href="#corner"/></svg>
+          <svg class="corner br" aria-hidden="true"><use href="#corner"/></svg>
+          <div class="words">
+            <p class="year">2026</p>
+            <h2 tabindex="-1">Merry Christmas</h2>
+            <div class="message">
+              <p>This year was a little different, and somehow we didn’t get cards made. So here’s a virtual one!</p>
+              <p>We love you all and are grateful to know you. As we celebrate the birth of our Savior, Jesus Christ, we hope this season brings you peace and love.</p>
+            </div>
+            <div class="signoff">
+              <p>With love,</p>
+              <p class="signature">The Sheffields</p>
+              <p class="names">David, Rolene, Clark, Cayson &amp; Kinley</p>
+            </div>
+          </div>
+        </div>
+      </article>
+      <button id="seePhotos" class="action">Our year in photos <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+    </section>
+
+    <section class="album" hidden aria-label="Family photo album">
+      <div class="album-heading">
+        <p class="year">2026</p>
+        <h2 tabindex="-1">Our year in photos</h2>
+      </div>
+      <div class="deck" role="region" aria-roledescription="carousel" aria-label="Christmas memories"></div>
+      <div class="turns">
+        <button class="glass circle previous" aria-label="Previous photo"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+        <span id="count" class="counter" aria-live="polite" aria-atomic="true"></span>
+        <button class="glass circle next" aria-label="Next photo"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+      <button class="glass replay"><svg class="icon" aria-hidden="true"><use href="#undo"/></svg>Replay card</button>
+    </section>
+  </main>
+
+  <dialog id="viewer" aria-label="Full-size family photos">
+    <div class="viewer-body">
+      <button class="glass circle dismiss" aria-label="Close full-size photo" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+      <div class="full-image"><img alt=""></div>
+      <div class="turns">
+        <button class="glass circle previous" aria-label="Previous photo"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+        <span class="counter" aria-live="polite" aria-atomic="true"></span>
+        <button class="glass circle next" aria-label="Next photo"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+  <div id="notice" role="status"></div>
+  <noscript>
+    <style>.controls,.cover{display:none}.inside[hidden]{display:flex}button.action,.expand{display:none}</style>
+    <p style="text-align:center">Turn on JavaScript to open the envelope, play music, and explore the album.</p>
+  </noscript>
+</body>
+</html>
