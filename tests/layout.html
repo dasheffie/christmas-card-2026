@@ -23,6 +23,7 @@
   <button id="scroll">Scroll down</button>
   <button id="photos">Show album</button>
   <button id="inspect">Check sizes</button>
+  <button id="swipe">Test swipes</button>
 </footer>
 <small>Scaled previews use CSS pixels. Open cards turns off audio in each preview.</small>
 <output></output>
@@ -48,7 +49,7 @@
       const wrap = document.createElement('section'), title = document.createElement('p'), frame = document.createElement('iframe');
       title.textContent = w+'×'+h;
       frame.title = title.textContent;
-      frame.src='../';
+      frame.src='../?layout=3';
       frame.width=w; frame.height=h;
       frame.style.transform='scale('+Math.max(.1,scale)+')';
       wrap.style.width=Math.max(w*scale,72)+'px';wrap.style.height=(h*scale+28)+'px';
@@ -69,6 +70,58 @@
   });
   find('#photos').onclick=()=>screens().forEach(f=>f.contentDocument.querySelector('.inside:not([hidden]) #seePhotos')?.click());
   find('#scroll').onclick=()=>screens().forEach(f=>f.contentWindow.scrollBy(0,410));
+  // Simulate native touch and pointer events in the preview frames only.
+  find('#swipe').onclick=()=>{
+    find('output').textContent=screens().map(frame=>{
+      const d=frame.contentDocument, w=frame.contentWindow;
+      const read=selector=>d.querySelector(selector);
+      const photo=()=>read('.print[data-slot="0"]');
+      const count=()=>Number(read('#count').textContent.split(' / ')[0]);
+      const dialog=read('#viewer');
+      if(d.body.dataset.scene!=='album') return frame.title+' Open the album first.';
+      function check(ok, message) { if(!ok) throw Error(message) }
+      function touch(target,type,clientX,clientY){
+        const point={clientX,clientY,identifier:1};
+        const event=new w.Event(type,{bubbles:true,cancelable:true});
+        Object.assign(event,{touches:type==='touchend'?[]:[point],changedTouches:[point]});
+        target.dispatchEvent(event);
+      }
+      function swipe(target,dx,dy=1){
+        touch(target,'touchstart',150,120);
+        touch(target,'touchmove',150+dx/2,120+dy/2);
+        touch(target,'touchend',150+dx,120+dy);
+        target.dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
+      }
+      try {
+        const first=count();
+        for(const direction of [1,-1]) {
+          for(let i=0;i<7;i++) {
+            const previous=count();
+            swipe(photo(),-direction*84);
+            check(count()===(previous-1+direction+7)%7+1 && !dialog.open,'photo skipped or opened');
+          }
+          check(count()===first,'wraparound');
+        }
+        const target=photo();
+        touch(target,'touchstart',150,120);
+        touch(target,'touchmove',151,185);
+        touch(target,'touchend',151,230);
+        check(count()===first,'vertical pan');
+        for (const [type,clientX] of [['pointerdown',160],['pointermove',135],['lostpointercapture',135],['pointerup',70]]) {
+          target.dispatchEvent(new w.PointerEvent(type,{pointerId:3,pointerType:'touch',isPrimary:true,clientX,bubbles:true}));
+        }
+        check(count()===first%7+1,'pointer release');
+        photo().click();
+        const full=read('.full-image img'), orig=full.src;
+        swipe(full,86);
+        check(dialog.open && full.src!==orig,'full-size swipe right');
+        swipe(full,-86);
+        check(dialog.open && full.src===orig,'full-size swipe left');
+        dialog.close();
+        return frame.title+' Swipe checks passed';
+      } catch (error) { return frame.title+' Failed: '+error.message; }
+    }).join('\n');
+  };
   find('#inspect').onclick=()=>{
     find('output').textContent=screens().map(f=>{
       const d=f.contentDocument, el=d.documentElement;

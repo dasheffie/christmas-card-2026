@@ -316,19 +316,28 @@ function replay() {
   opener.focus({preventScroll:true});
 }
 function toLetter(){
+  if(viewer.open) viewer.close();
   album.hidden=true;
+  cover.hidden=true;
   letter.hidden=false;
   showLetter();
   window.scrollTo(0,albumScroll);
   $('#seePhotos').focus({preventScroll:true});
   rise(letter,0,9);
 }
-back.onclick = () => body.dataset.scene==='album' ? toLetter() : replay();
-$('.replay').onclick = replay;
-greet();
+// The entire album gets one history entry, regardless of the photo count.
+let leavingAlbum = null;
+function leaveAlbum(destination) {
+  if (leavingAlbum) return;
+  if (history.state?.sheffieldAlbum) {
+    leavingAlbum = destination;
+    history.back();
+  } else destination();
+}
+back.onclick = () => album.hidden ? replay() : leaveAlbum(toLetter);
+$('.replay').onclick = () => leaveAlbum(replay);
 
 const deck = $('.deck');
-let drag = null, ignoreClick = false;
 function buildPrints() {
   if(deck.childElementCount) return;
   photos.forEach(([key,title,alt,focus],i) => {
@@ -340,8 +349,7 @@ function buildPrints() {
     const caption = document.createElement('span');
     caption.className='caption';caption.textContent=title;
     print.append(img,caption,$('.inside .portrait .expand').cloneNode(true));
-    print.onclick = e => {
-      if(ignoreClick && e.detail) return;
+    print.onclick = () => {
       if(index===i) enlarge(i);
       else select(i);
     };
@@ -361,12 +369,13 @@ function select(i) {
   }
   $('#count').textContent = (index+1)+' / '+n;
 }
-$('#seePhotos').onclick = () => {
-  if(busy) return;
-  albumScroll = window.scrollY;
+function showAlbum(photo) {
+  if (viewer.open) viewer.close();
   buildPrints();
-  select(1);
+  select(photo);
   body.dataset.scene='album';
+  cover.hidden=true;
+  back.hidden=false;
   back.querySelector('use').setAttribute('href','#arrow');
   back.querySelector('span').textContent='Letter';
   back.setAttribute('aria-label','Back to letter');
@@ -378,7 +387,28 @@ $('#seePhotos').onclick = () => {
   rise(deck,85,38);
   rise($('.album .turns'),210);
   rise($('.replay'),300);
+}
+$('#seePhotos').onclick = () => {
+  if(busy || !album.hidden) return;
+  albumScroll = window.scrollY;
+  // Embedded previews must not navigate the containing page.
+  if (window.top === window) {
+    try {
+      history.pushState({sheffieldAlbum:true}, '');
+    } catch {
+      // The on-card return control also works in restricted web views.
+    }
+  }
+  showAlbum(1);
 };
+window.addEventListener('popstate', event => {
+  const destination = leavingAlbum || toLetter;
+  leavingAlbum = null;
+  if (event.state?.sheffieldAlbum) showAlbum(index);
+  else if (!album.hidden) destination();
+});
+if (history.state?.sheffieldAlbum) showAlbum(1);
+else greet();
 function showFull(i,direction=0) {
   zoomIndex=wrap(i);
   const img=$('.full-image img');
@@ -418,44 +448,122 @@ document.addEventListener('keydown',e=>{
   if(e.altKey || e.metaKey || e.ctrlKey || busy) return;
   if((viewer.open || !album.hidden) && ['ArrowRight','ArrowLeft'].includes(e.key)){
     e.preventDefault();turn(e.key==='ArrowLeft'?-1:1);
-  } else if(e.key==='Escape' && !viewer.open && !album.hidden) toLetter();
+  } else if(e.key==='Escape' && !viewer.open && !album.hidden) leaveAlbum(toLetter);
 });
-/* Keep native vertical scrolling and pinch zoom. Claim only horizontal swipes. */
-for (const surface of [deck,$('.full-image')]) {
-  surface.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary || e.button!==0) return;
-    ignoreClick=false;
-    drag={x:e.clientX,y:e.clientY,id:e.pointerId,t:e.timeStamp,dx:0,active:false};
-  });
-  surface.addEventListener('pointermove',e=>{
-    if(!drag || e.pointerId!==drag.id) return;
-    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-    if(!drag.active){
-      if(Math.abs(dy)>10 && Math.abs(dy)>Math.abs(dx)){drag=null;return}
-      if(Math.abs(dx)<8) return;
-      drag.active=true;
-      surface.setPointerCapture(e.pointerId);
-      deck.classList.add('dragging');
-    }
-    drag.dx=dx;
-    if(!still){
-      if(surface===deck){
-        deck.style.setProperty('--drag',Math.max(-150,Math.min(150,dx*.67))+'px');
-        deck.style.setProperty('--lean',Math.max(-9,Math.min(9,dx*.037))+'deg');
-      }else $('.full-image img').style.transform='translateX('+dx*.4+'px)';
-    }
-  });
-  function release(e){
-    if(!drag || drag.id!==e.pointerId) return;
-    if(drag.active){
-      ignoreClick=true;
-      deck.classList.remove('dragging');
-      deck.style.removeProperty('--drag');deck.style.removeProperty('--lean');
-      $('.full-image img').style.removeProperty('transform');
-      const distance=Math.abs(drag.dx), duration=Math.max(e.timeStamp-drag.t,1);
-      if (e.type==='pointerup' && (distance>46 || (distance>18 && distance/duration>.38))) turn(drag.dx>0?-1:1);
-    }
-    drag=null;
+
+/* Track a single contact across the whole album, including the side prints.
+   Touch events keep their starting target even when a print moves underneath. */
+function swipes(surface) {
+  const isAlbum = surface === album;
+  const image = $('.full-image img');
+  let drag = null;
+  let suppressUntil = 0;
+
+  function reset() {
+    drag = null;
+    surface.classList.remove('dragging');
+    if (isAlbum) {
+      deck.style.removeProperty('--drag');
+      deck.style.removeProperty('--lean');
+    } else image.style.removeProperty('transform');
   }
-  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>surface.addEventListener(type,release));
+  function begin(id, point, time) {
+    reset();
+    suppressUntil = 0;
+    drag = {id, x:point.clientX, y:point.clientY, time, active:false};
+  }
+  function move(point) {
+    const dx = point.clientX-drag.x, dy = point.clientY-drag.y;
+    if (!drag.active) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+      if (Math.abs(dy) >= Math.abs(dx)) return reset();
+      drag.active = true;
+      surface.classList.add('dragging');
+    }
+    if (still) return;
+    if (isAlbum) {
+      deck.style.setProperty('--drag', Math.max(-150,Math.min(150,dx*.75))+'px');
+      deck.style.setProperty('--lean', Math.max(-9,Math.min(9,dx*.037))+'deg');
+    } else image.style.transform = 'translateX('+dx*.55+'px)';
+  }
+  function finish(point,time) {
+    // A quick flick may have no move events. Include the release position.
+    const dx = point.clientX-drag.x, dy = point.clientY-drag.y;
+    const distance = Math.abs(dx);
+    const horizontal = distance > Math.abs(dy);
+    const speed = distance / Math.max(1,time-drag.time);
+    const threshold = Math.min(40, surface.clientWidth*.09);
+    if (drag.active || (horizontal && distance >= 8)) suppressUntil = performance.now()+500;
+    reset();
+    if (horizontal && (distance >= threshold || (distance >= 16 && speed >= .35))) {
+      turn(dx < 0 ? 1 : -1);
+    }
+  }
+  // Ignore the compatibility click that can follow a swipe, never a new tap.
+  surface.addEventListener('click', e => {
+    if (e.detail && performance.now() < suppressUntil) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  },true);
+
+  // Native touch events take precedence on browsers that also send pointers.
+  surface.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return reset();
+    const touch = e.touches[0];
+    begin('touch'+touch.identifier, touch, e.timeStamp);
+  },{passive:true});
+  surface.addEventListener('touchmove', e => {
+    if (e.touches.length !== 1) return reset();
+    const touch = e.touches[0];
+    if (drag?.id !== 'touch'+touch.identifier) return;
+    move(touch);
+    if (drag?.active && e.cancelable) e.preventDefault();
+  },{passive:false});
+  surface.addEventListener('touchend', e => {
+    for (const touch of e.changedTouches) {
+      if (drag?.id === 'touch'+touch.identifier) finish(touch,e.timeStamp);
+    }
+  },{passive:true});
+  surface.addEventListener('touchcancel', reset, {passive:true});
+
+  surface.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) return reset();
+    if (e.button !== 0) return;
+    begin(e.pointerId, e, e.timeStamp);
+    // Keep capture on the original target so its tap still opens the photo.
+    if (e.isTrusted && e.pointerType === 'mouse' && e.target.setPointerCapture) {
+      e.target.setPointerCapture(e.pointerId);
+    }
+  });
+  surface.addEventListener('pointermove', e => {
+    if (drag?.id === e.pointerId) move(e);
+  });
+  surface.addEventListener('pointerup', e => {
+    if (drag?.id === e.pointerId) finish(e,e.timeStamp);
+  });
+  surface.addEventListener('pointercancel', e => {
+    if (drag?.id === e.pointerId) reset();
+  });
+  window.addEventListener('blur', reset);
+  viewer.addEventListener('close', reset);
+
+  // A two-finger trackpad swipe sends a burst of horizontal wheel events.
+  let last = -Infinity, total = 0, turned = false;
+  surface.addEventListener('wheel', e => {
+    if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    if (e.cancelable) e.preventDefault();
+    if (e.timeStamp-last > 180) {
+      total = 0;
+      turned = false;
+    }
+    last = e.timeStamp;
+    total += e.deltaX * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? surface.clientWidth : 1);
+    if (!turned && Math.abs(total) >= 34) {
+      turn(Math.sign(total));
+      turned = true;
+    }
+  },{passive:false});
 }
+swipes(album);
+swipes(viewer);

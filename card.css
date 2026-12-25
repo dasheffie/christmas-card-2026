@@ -162,6 +162,14 @@ h1{font-size:min(10.6vw,15.9dvh,178px);line-height:1.08;text-wrap:nowrap;letter-
 .action{padding:0 26px}
 
 /* The two exposed prints are also the previous and next controls. */
+.album,#viewer{
+  touch-action:pan-y pinch-zoom;
+  overscroll-behavior-x:contain;
+  user-select:none;-webkit-user-select:none;
+}
+.print img,.full-image img{-webkit-touch-callout:none;-webkit-user-drag:none}
+.print>*{pointer-events:none}
+.album.dragging .print,.album.dragging,#viewer.dragging{cursor:grabbing}
 .album{
   --print:clamp(200px,min(44vw,calc(59dvh - 125px)),560px);
   --shift:74%;
